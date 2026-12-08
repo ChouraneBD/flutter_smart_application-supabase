@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -99,8 +100,25 @@ class HomePage extends StatelessWidget {
             ListTile(
               leading: Icon(Icons.logout, color: Colors.green),
               title: Text("logout"),
-              onTap: () {
+              onTap: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final navigator = Navigator.of(context);
                 Navigator.pop(context);
+                try {
+                  await Supabase.instance.client.auth.signOut();
+                } on AuthException catch (error) {
+                  if (!context.mounted) return;
+                  messenger.showSnackBar(
+                    SnackBar(content: Text(error.message)),
+                  );
+                  return;
+                }
+
+                if (!context.mounted) return;
+                navigator.pushNamedAndRemoveUntil<void>(
+                  '/login',
+                  (route) => false,
+                );
               },
             ),
             Divider(height: 15, color: Colors.purpleAccent),
